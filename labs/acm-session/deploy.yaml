@@ -80,6 +80,7 @@
   ansible.builtin.import_playbook: ../../playbooks/base/sno.yaml
   vars:
     lab_name: 'acm-spoke-2'
+    lab_node_cpus: 16
     start_install: true
     sno_ip: 70
   tags:

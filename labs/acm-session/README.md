@@ -12,7 +12,14 @@ This deployment does not apply the manifests, it only creates them.
 
 ## Requirements
 
-None.
+### Resources (per node)
+
+| | nodes | vCPUS | Memory | OS Disk | Data Disk | Total Disk |
+| :-: | :-----: | :-----: | :------: | :-------: | :---------: | :----------: |
+| Hub cluster | 3 | 12 | 28 GB | 120 GB | 60 GB | 180 GB |
+| Spoke cluster #1 (Hive / BMH) | 3 | 12 | 24 GB | 120 GB | 1 GB | 121 GB |
+| Spoke cluster #2 (SNO) | 1 | 16 | 24 GB | 120 GB | 1 GB | 121 GB |
+| **Total** | **7** | **88** | **180 GB** | 840 GB | 184 GB | **1024 GB** |
 
 ## Steps
 
