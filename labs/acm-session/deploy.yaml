@@ -80,22 +80,8 @@
   ansible.builtin.import_playbook: ../../playbooks/base/sno.yaml
   vars:
     lab_name: 'acm-spoke-2'
-    lab_node_cpus: 16
     start_install: true
-    lab_node_disk_data: 10
-    lab_hosts:
-      - {'iface': 'enp1s0'}
-    lab_custom_capability_set: 'None'
-    lab_custom_capabilities:
-      - baremetal
-      - MachineAPI
-      - marketplace
-      - OperatorLifecycleManager
-      - Console
-      - Ingress
-      - Storage
-      - NodeTuning
-      - DeploymentConfig
+    sno_ip: 70
   tags:
     - 'ocp'
     - 'acm-spoke-2'
