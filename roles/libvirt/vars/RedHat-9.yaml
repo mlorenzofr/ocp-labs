@@ -1,0 +1,9 @@
+---
+libvirt_packages_dist:
+  - 'dnsmasq'
+  - 'edk2-ovmf'
+  - 'libvirt'
+  - 'libvirt-daemon-driver-qemu'
+  - 'libvirt-daemon-driver-network'
+  - 'qemu-kvm'
+  - 'virt-install'

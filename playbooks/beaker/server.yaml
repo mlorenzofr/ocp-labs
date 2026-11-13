@@ -11,6 +11,9 @@
     - role: dnsmasq
       tags: ['dnsmasq']
     - 'lab_host'
+    - role: 'libvirt'
+      vars:
+        libvirt_configure: false
     - role: 'haproxy'
       tags: ['haproxy']
     - role: 'nginx'

@@ -1,0 +1,7 @@
+---
+libvirt_packages_dist:
+  - 'dnsmasq'
+  - 'libvirt'
+  - 'libvirt-daemon-driver-qemu'
+  - 'qemu-kvm'
+  - 'virt-install'

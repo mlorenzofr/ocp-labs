@@ -1,0 +1,10 @@
+---
+libvirt_configure: true
+libvirt_dhcp_netmask: '255.255.255.0'
+libvirt_disable_system_dnsmasq: true
+libvirt_metadata_plan: 'libvirt'
+libvirt_networks: []
+libvirt_packages: []
+libvirt_packages_dist: []
+libvirt_pool_name: 'default'
+libvirt_pool_path: '/var/lib/libvirt/images'

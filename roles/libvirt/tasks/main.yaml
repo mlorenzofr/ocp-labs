@@ -1,0 +1,141 @@
+---
+- name: 'Import OS version variables'
+  ansible.builtin.include_vars: "{{ ansible_facts['distribution'] }}-{{ ansible_facts['distribution_major_version'] }}.yaml"
+
+- name: 'Install libvirt packages'
+  ansible.builtin.package:
+    name: "{{ libvirt_packages_dist + libvirt_packages }}"
+    state: 'present'
+  ignore_errors: "{{ ansible_check_mode }}"
+  tags:
+    - 'dnf'
+    - 'packages'
+    - 'yum'
+
+- name: 'Configure libvirt storage and networks'
+  when: libvirt_configure | bool
+  block:
+    - name: 'Disable system dnsmasq service'
+      ansible.builtin.service:
+        name: 'dnsmasq'
+        enabled: false
+        state: 'stopped'
+      when: libvirt_disable_system_dnsmasq | bool
+      ignore_errors: "{{ ansible_check_mode }}"
+
+    - name: 'Enable libvirtd on RHEL 8'
+      ansible.builtin.service:
+        name: 'libvirtd'
+        enabled: true
+        state: 'started'
+      when: ansible_facts['distribution_major_version'] == '8'
+      notify: 'svc restart libvirtd'
+      ignore_errors: "{{ ansible_check_mode }}"
+
+    - name: 'Enable libvirt modular daemons on RHEL 9'
+      ansible.builtin.service:
+        name: "{{ item }}"
+        enabled: true
+        state: 'started'
+      notify: 'svc restart libvirtd'
+      loop:
+        - 'virtqemud'
+        - 'virtnetworkd'
+        - 'virtstoraged'
+        - 'virtqemud.socket'
+        - 'virtnetworkd.socket'
+        - 'virtstoraged.socket'
+      when: ansible_facts['distribution_major_version'] == '9'
+      ignore_errors: "{{ ansible_check_mode }}"
+
+    - name: 'Ensure libvirt image directory exists'
+      ansible.builtin.file:
+        path: "{{ libvirt_pool_path }}"
+        owner: 'root'
+        group: 'root'
+        mode: '0711'
+        state: 'directory'
+
+    - name: 'Check if libvirt storage pool is defined'
+      ansible.builtin.command:
+        cmd: "virsh pool-info {{ libvirt_pool_name }}"
+      register: __libvirt_pool_info
+      changed_when: false
+      failed_when: false
+
+    - name: 'Define libvirt dir storage pool'
+      ansible.builtin.command:
+        cmd: >-
+          virsh pool-define-as
+          --name {{ libvirt_pool_name }}
+          dir
+          --target {{ libvirt_pool_path }}
+      when: __libvirt_pool_info.rc != 0
+      changed_when: true
+
+    - name: 'Build libvirt storage pool when newly defined'
+      ansible.builtin.command:
+        cmd: "virsh pool-build {{ libvirt_pool_name }}"
+      when: __libvirt_pool_info.rc != 0
+      changed_when: true
+
+    - name: 'Start libvirt storage pool'
+      ansible.builtin.command:
+        cmd: "virsh pool-start {{ libvirt_pool_name }}"
+      register: __libvirt_pool_start
+      changed_when: __libvirt_pool_start.rc == 0
+      failed_when: false
+
+    - name: 'Autostart libvirt storage pool'
+      ansible.builtin.command:
+        cmd: "virsh pool-autostart {{ libvirt_pool_name }}"
+      changed_when: true
+
+    - name: 'Check if libvirt network is defined'
+      ansible.builtin.command:
+        cmd: "virsh net-info {{ item.name }}"
+      loop: "{{ libvirt_networks }}"
+      when: libvirt_networks | length > 0
+      register: __libvirt_net_info
+      changed_when: false
+      failed_when: false
+
+    - name: 'Render libvirt network definition'
+      ansible.builtin.template:
+        src: 'network.xml.j2'
+        dest: "/tmp/libvirt-{{ network.name }}.xml"
+        mode: '0644'
+      loop: "{{ libvirt_networks }}"
+      loop_control:
+        loop_var: 'network'
+
+    - name: 'Define libvirt networks'
+      ansible.builtin.command:
+        cmd: "virsh net-define /tmp/libvirt-{{ item.item.name }}.xml"
+      loop: "{{ __libvirt_net_info.results | default([]) }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+      when:
+        - libvirt_networks | length > 0
+        - item.rc != 0
+      changed_when: true
+
+    - name: 'Autostart libvirt networks'
+      ansible.builtin.command:
+        cmd: "virsh net-autostart {{ item.item.name }}"
+      loop: "{{ __libvirt_net_info.results | default([]) }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+      when: libvirt_networks | length > 0
+      changed_when: true
+
+    - name: 'Start libvirt networks'
+      ansible.builtin.command:
+        cmd: "virsh net-start {{ item.item.name }}"
+      loop: "{{ __libvirt_net_info.results | default([]) }}"
+      loop_control:
+        label: "{{ item.item.name }}"
+      register: __libvirt_net_start
+      changed_when: __libvirt_net_start.rc == 0
+      failed_when: false
+      when: libvirt_networks | length > 0
