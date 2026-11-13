@@ -24,9 +24,11 @@ This role is used to configure a Beaker machine and get it ready to deploy OpenS
 * `lab_host_ocp_versions`. _List_. List of OpenShift versions to install. Defaults to `[]`.
 * `lab_host_oc_source`. _String_. OpenShift client source tarball name. Defaults to `'openshift-client-linux.tar.gz'`.
 * `lab_host_packages`. _List_. Additional packages to install. Defaults to `[]`.
+* `lab_host_packages_exclude`. _List_. Package names to omit from the distro and extra package install lists. Defaults to `[]`.
 * `lab_host_repos`. _List_. Additional software repositories to configure. Defaults to `[]`.
 * `lab_host_rh_release`. _String_. Red Hat release version. Defaults to `'9.5.0'`.
 * `lab_host_ssh_config_hosts`. _List_. SSH host entries to configure in `~/.ssh/config`. Defaults to `[]`.
+* `lab_host_ksushy_host`. _String_. When set, adds `KSUSHY_HOST` to the ksushy systemd drop-in. Defaults to empty.
 
 ### Variables for `lab_host_repos` items
 
@@ -77,7 +79,6 @@ This role performs the following tasks:
 1. **Software Repositories**: Configures custom YUM/DNF repositories.
 2. **Package Installation**: Installs required system packages and Python packages.
 3. **Service Configuration**: Configures and manages:
-   * libvirt and related services (qemu, network, storage, etc.)
    * chronyd (NTP)
    * squid (HTTP proxy)
    * firewalld (disabled)

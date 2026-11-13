@@ -1,6 +1,9 @@
 {{ ansible_managed | comment }}
 
 [Service]
+{% if lab_host_ksushy_host | length > 0 %}
+Environment=KSUSHY_HOST={{ lab_host_ksushy_host }}
+{% endif %}
 Environment=KSUSHY_IPV6=true
 
 [Install]
