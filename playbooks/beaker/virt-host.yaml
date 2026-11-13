@@ -1,0 +1,17 @@
+---
+# Run: ansible-playbook playbooks/beaker/virt-host.yaml
+#
+## Configure a RHEL hypervisor for virtual baremetal hosts (KVM, libvirt, ksushy).
+
+- name: 'Configure virtual BMH hypervisor'
+  hosts:
+    - 'hypervisor'
+
+  gather_facts: true
+
+  roles:
+    - 'lab_host'
+    - role: 'libvirt'
+      tags:
+        - 'libvirt'
+        - 'network'

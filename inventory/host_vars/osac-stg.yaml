@@ -1,0 +1,16 @@
+---
+lab_host_aws: false
+lab_host_ksushy_host: '::'
+
+lab_host_packages_exclude:
+  - 'ranger'
+  - 'the_silver_searcher'
+
+libvirt_pool_path: '/home/libvirt'
+libvirt_image_dir: '/home/libvirt'
+
+lab_host_networks:
+  - cidr: '192.168.122.0/24'
+
+lab_host_squid_networks:
+  - '192.168.122.0/24'
