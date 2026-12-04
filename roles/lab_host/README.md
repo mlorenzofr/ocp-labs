@@ -43,6 +43,7 @@ This role is used to configure a Beaker machine and get it ready to deploy OpenS
 
 * `version`. _String_. OpenShift version to install (e.g., `'4.16.0'`).
 * `state`. _String_. Installation state (`'present'` or `'absent'`). Defaults to `'present'`.
+* `mirror`. _Bool_. Install `oc-mirror` for this version. Defaults to `true`.
 
 ### Variables for `lab_host_ssh_config_hosts` items
 
