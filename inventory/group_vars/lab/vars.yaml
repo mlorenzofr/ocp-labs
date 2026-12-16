@@ -19,9 +19,10 @@ lab_host_squid_networks:
 # haproxy_snippets:
 #  - 'haproxy/assisted-service.j2'
 lab_host_ocp_versions:
-  - {version: '5.0.3', state: 'present', mirror: false}
-  - {version: '4.22.24', state: 'present'}
-  - {version: '4.22.15', state: 'absent'}
-  - {version: '4.21.43', state: 'present'}
-  - {version: '4.21.34', state: 'absent'}
+  - {version: '5.0.4', state: 'present', mirror: false}
+  - {version: '5.0.3', state: 'absent', mirror: false}
+  - {version: '4.22.26', state: 'present'}
+  - {version: '4.22.24', state: 'absent'}
+  - {version: '4.21.46', state: 'present'}
+  - {version: '4.21.43', state: 'absent'}
 ...
